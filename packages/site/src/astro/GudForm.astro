@@ -1,0 +1,37 @@
+---
+import { DEFAULT_EMBED_HEIGHT, embedFormUrl, resolveGudFormEmbed } from "../embed";
+import type { GudFormNode } from "../embed";
+
+interface Props {
+	/** Portable Text node (`astro-portabletext` passes `node`). */
+	node?: GudFormNode;
+	/** Direct use from a theme: `<GudForm slug="contact" />`. */
+	slug?: string;
+	origin?: string;
+	title?: string;
+}
+
+const { slug, origin, title } = resolveGudFormEmbed(Astro.props);
+const src = slug ? embedFormUrl(slug, origin) : "";
+---
+
+{
+	slug ? (
+		<iframe
+			data-gudform-embed
+			src={src}
+			title={title}
+			width="100%"
+			height={DEFAULT_EMBED_HEIGHT}
+			loading="lazy"
+			style={`border:none;border-radius:8px;max-width:100%;height:${DEFAULT_EMBED_HEIGHT}px;`}
+		/>
+	) : (
+		<p data-gudform-missing>This GudForm block needs a form slug.</p>
+	)
+}
+
+<script>
+	import { bindGudFormEmbeds } from "../resize";
+	bindGudFormEmbeds(document);
+</script>

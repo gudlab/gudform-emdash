@@ -1,0 +1,43 @@
+{
+	"name": "@gudlab/gudform-emdash",
+	"version": "0.1.0",
+	"private": true,
+	"description": "GudForm connector for the EmDash plugin registry: list hosted forms in admin and copy embed snippets.",
+	"type": "module",
+	"main": "dist/index.mjs",
+	"exports": {
+		".": {
+			"import": "./dist/index.mjs",
+			"types": "./dist/index.d.mts"
+		},
+		"./sandbox": "./dist/plugin.mjs"
+	},
+	"files": [
+		"dist",
+		"emdash-plugin.jsonc",
+		"README.md"
+	],
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/gudlab/gudform-emdash.git",
+		"directory": "packages/plugin"
+	},
+	"scripts": {
+		"validate": "node ./scripts/with-publisher.mjs validate",
+		"build": "node ./scripts/with-publisher.mjs build",
+		"bundle": "node ./scripts/with-publisher.mjs bundle",
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run"
+	},
+	"peerDependencies": {
+		"emdash": ">=1.3.0 <2.0.0"
+	},
+	"devDependencies": {
+		"@emdash-cms/blocks": "1.8.0",
+		"@emdash-cms/plugin-cli": "0.13.9",
+		"emdash": "1.8.0",
+		"typescript": "^5.9.3",
+		"vitest": "^4.1.0"
+	}
+}

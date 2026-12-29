@@ -1,0 +1,45 @@
+{
+	"name": "@gudlab/gudform-emdash-site",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Native EmDash companion that renders hosted GudForm iframes. No API key on the public site.",
+	"type": "module",
+	"main": "./dist/index.mjs",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.mts",
+			"import": "./dist/index.mjs"
+		},
+		"./astro": "./src/astro/index.ts",
+		"./GudForm.astro": "./src/astro/GudForm.astro"
+	},
+	"files": [
+		"dist",
+		"src/astro",
+		"src/embed.ts",
+		"src/resize.ts",
+		"README.md"
+	],
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/gudlab/gudform-emdash.git",
+		"directory": "packages/site"
+	},
+	"scripts": {
+		"build": "tsdown src/index.ts --format esm --dts --clean",
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run"
+	},
+	"peerDependencies": {
+		"astro": ">=4.0.0",
+		"emdash": ">=1.3.0 <2.0.0"
+	},
+	"devDependencies": {
+		"astro": "^5.16.0",
+		"emdash": "1.8.0",
+		"tsdown": "^0.20.1",
+		"typescript": "^5.9.3",
+		"vitest": "^4.1.0"
+	}
+}

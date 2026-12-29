@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # pnpm must be on PATH before setup-node; otherwise Node's package-manager
+      # cache step fails with "Unable to locate executable file: pnpm".
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test
+
+      - name: Validate plugin manifest
+        run: pnpm validate
+
+      - name: Build
+        run: pnpm build
+
+      - name: Bundle plugin and check size caps
+        run: |
+          pnpm bundle
+          node packages/plugin/scripts/check-size.mjs
