@@ -1,17 +1,6 @@
 ---
-import {
-	DEFAULT_EMBED_HEIGHT,
-	DEFAULT_PUBLIC_ORIGIN,
-	embedFormUrl,
-	isFormSlug,
-} from "../embed";
-
-export interface GudFormNode {
-	_type?: string;
-	slug?: string;
-	origin?: string;
-	title?: string;
-}
+import { DEFAULT_EMBED_HEIGHT, embedFormUrl, resolveGudFormEmbed } from "../embed";
+import type { GudFormNode } from "../embed";
 
 interface Props {
 	/** Portable Text node (`astro-portabletext` passes `node`). */
@@ -22,16 +11,12 @@ interface Props {
 	title?: string;
 }
 
-const props = Astro.props;
-const slug = (props.slug ?? props.node?.slug ?? "").trim();
-const origin = (props.origin ?? props.node?.origin ?? DEFAULT_PUBLIC_ORIGIN).trim();
-const title = props.title ?? props.node?.title ?? "GudForm";
-const valid = isFormSlug(slug);
-const src = valid ? embedFormUrl(slug, origin) : "";
+const { slug, origin, title } = resolveGudFormEmbed(Astro.props);
+const src = slug ? embedFormUrl(slug, origin) : "";
 ---
 
 {
-	valid ? (
+	slug ? (
 		<iframe
 			data-gudform-embed
 			src={src}

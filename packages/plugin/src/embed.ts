@@ -1,6 +1,6 @@
 /** Public form pages and the iframe embed live on www. */
 export const DEFAULT_PUBLIC_ORIGIN = "https://www.gudform.com";
-export const DEFAULT_API_BASE = "https://gudform.com/api/v1";
+export const DEFAULT_API_BASE = "https://www.gudform.com/api/v1";
 
 export const ALLOWED_API_HOSTS = ["gudform.com", "www.gudform.com"] as const;
 

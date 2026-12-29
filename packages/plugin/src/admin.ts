@@ -4,8 +4,9 @@
  * EmDash posts page_load, block_action and form_submit to the private
  * admin route. No browser code ships with this plugin.
  *
- * Each interaction is one sandboxed call. Cloudflare caps plugins at 10
- * subrequests. Forms and the widget each make one GudForm HTTP call.
+ * Each interaction is one sandboxed call. Cloudflare caps plugins at 30
+ * subrequests; Node only enforces wall time. Forms make one GudForm HTTP
+ * call. The widget lists forms and, when one is chosen, recent responses.
  */
 
 import type { Block, BlockResponse, FormField } from "@emdash-cms/blocks/server";
@@ -77,9 +78,9 @@ export async function handleAdmin(ctx: PluginContext, input: unknown): Promise<B
 
 	if (type === "form_submit") {
 		const values = asObject(interaction.values);
-		if (asString(interaction.action_id) === "save_settings") {
-			return saveSettings(ctx, values);
-		}
+		const actionId = asString(interaction.action_id);
+		if (actionId === "save_settings") return saveSettings(ctx, values);
+		if (actionId === "save_widget_form") return saveWidgetForm(ctx, values);
 	}
 
 	return { blocks: [] };
@@ -349,6 +350,27 @@ async function clearWidgetForm(ctx: PluginContext, config: PluginConfig): Promis
 	return renderForms(ctx, next);
 }
 
+function widgetFormPicker(forms: GudFormListItem[], selectedId: string | null): Block {
+	const known = selectedId && forms.some((f) => f.id === selectedId) ? selectedId : forms[0]?.id;
+	return {
+		type: "form",
+		block_id: "widget_form",
+		fields: [
+			{
+				type: "select",
+				action_id: "widgetFormId",
+				label: "Form",
+				options: forms.map((f) => ({
+					value: f.id,
+					label: `${f.title} (${f.slug})`,
+				})),
+				initial_value: known ?? "",
+			},
+		],
+		submit: { label: "Show", action_id: "save_widget_form" },
+	};
+}
+
 export async function renderWidget(
 	ctx: PluginContext,
 	config: PluginConfig,
@@ -371,18 +393,25 @@ export async function renderWidget(
 			],
 		};
 	}
-	if (!config.widgetFormId) {
+
+	const { forms, error } = await loadFormList(ctx, config);
+	if (error) return { blocks: apiErrorBlocks(error) };
+	if (forms.length === 0) {
 		return {
 			blocks: [
 				{
 					type: "empty",
-					title: "Choose a form",
-					description: "Open GudForm, Forms, pick a form, then Use on dashboard.",
+					title: "No forms yet",
+					description: "Create a form on gudform.com, then open this widget again.",
 					actions: [
 						{
 							type: "link",
-							label: "Open Forms",
-							target: { kind: "plugin-page", path: "/forms" },
+							label: "Open GudForm",
+							target: {
+								kind: "external",
+								url: `${publicOriginFromApiBase(config.apiBase)}/dashboard`,
+							},
+							appearance: "primary",
 						},
 					],
 				},
@@ -390,11 +419,40 @@ export async function renderWidget(
 		};
 	}
 
+	const picker = widgetFormPicker(forms, config.widgetFormId);
+	if (!config.widgetFormId) {
+		return {
+			blocks: [
+				picker,
+				{
+					type: "context",
+					text: "Pick a form and Show. The choice is stored as a site-wide plugin setting.",
+				},
+			],
+		};
+	}
+
+	const selected = forms.find((f) => f.id === config.widgetFormId);
+	if (!selected) {
+		return {
+			blocks: [
+				picker,
+				{
+					type: "empty",
+					title: "Form missing",
+					description:
+						"The form chosen for this widget is gone, or this API key does not own it. Pick another form.",
+				},
+			],
+		};
+	}
+
 	try {
-		const page = await listRecentResponses(ctx, config, config.widgetFormId, 8);
+		const page = await listRecentResponses(ctx, config, selected.id, 8);
 		const origin = dashboardOriginFromApiBase(config.apiBase);
 		return {
 			blocks: [
+				picker,
 				{
 					type: "table",
 					page_action_id: "widget_responses_page",
@@ -422,7 +480,7 @@ export async function renderWidget(
 							label: "Open in GudForm",
 							target: {
 								kind: "external",
-								url: responsesUrl(config.widgetFormId, origin),
+								url: responsesUrl(selected.id, origin),
 							},
 						},
 						{
@@ -438,24 +496,31 @@ export async function renderWidget(
 		if (err instanceof GudFormApiError && err.code === "not_found") {
 			return {
 				blocks: [
+					picker,
 					{
 						type: "empty",
 						title: "Form missing",
 						description:
 							"The form chosen for this widget is gone, or this API key does not own it. Pick another form.",
-						actions: [
-							{
-								type: "link",
-								label: "Open Forms",
-								target: { kind: "plugin-page", path: "/forms" },
-							},
-						],
 					},
 				],
 			};
 		}
-		return { blocks: apiErrorBlocks(err) };
+		return { blocks: [picker, ...apiErrorBlocks(err)] };
 	}
+}
+
+async function saveWidgetForm(
+	ctx: PluginContext,
+	values: Record<string, unknown>,
+): Promise<BlockResponse> {
+	const formId = typeof values.widgetFormId === "string" ? values.widgetFormId.trim() : "";
+	if (!formId) await ctx.settings.delete("widgetFormId");
+	else await ctx.settings.set("widgetFormId", formId);
+	return {
+		...(await renderWidget(ctx, await loadConfig(ctx))),
+		toast: { message: "Dashboard widget form saved", type: "success" },
+	};
 }
 
 export async function renderSettings(
@@ -474,9 +539,9 @@ export async function renderSettings(
 		{
 			type: "text_input",
 			action_id: "apiBase",
-			label: "API base URL (leave empty for https://gudform.com/api/v1)",
+			label: "API base URL (leave empty for https://www.gudform.com/api/v1)",
 			initial_value: config.apiBase === DEFAULT_API_BASE ? "" : config.apiBase,
-			placeholder: "https://gudform.com/api/v1",
+			placeholder: "https://www.gudform.com/api/v1",
 		},
 	];
 

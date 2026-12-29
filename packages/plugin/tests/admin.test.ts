@@ -73,12 +73,74 @@ describe("handleAdmin", () => {
 	});
 
 	it("asks the widget to choose a form", async () => {
-		const { ctx } = fakeCtx({ settings: { apiKey: SAMPLE_KEY } });
+		const { ctx } = fakeCtx({
+			settings: { apiKey: SAMPLE_KEY },
+			fetch: async () => jsonResponse(formsBody),
+		});
 		const page = await handleAdmin(ctx, {
 			type: "page_load",
 			page: "widget:recent-responses",
 		});
-		expect(JSON.stringify(page)).toMatch(/Choose a form/);
+		expect(JSON.stringify(page)).toMatch(/save_widget_form/);
+		expect(JSON.stringify(page)).toContain("Contact");
+	});
+
+	it("lists responses when the widget already has a form id", async () => {
+		const { ctx } = fakeCtx({
+			settings: { apiKey: SAMPLE_KEY, widgetFormId: "form_1" },
+			fetch: async (url) => {
+				if (url.includes("/responses")) {
+					return jsonResponse({
+						responses: [
+							{
+								id: "r1",
+								completedAt: "2026-01-02T00:00:00.000Z",
+								source: "FORM",
+								answers: [{ value: "Ada", question: { title: "Name" } }],
+							},
+						],
+						pagination: { total: 1 },
+					});
+				}
+				return jsonResponse(formsBody);
+			},
+		});
+		const page = await handleAdmin(ctx, {
+			type: "page_load",
+			page: "widget:recent-responses",
+		});
+		expect(JSON.stringify(page)).toContain("Ada");
+		expect(JSON.stringify(page)).toMatch(/save_widget_form/);
+	});
+
+	it("saves the widget form from the select and lists responses", async () => {
+		const { ctx, settings } = fakeCtx({
+			settings: { apiKey: SAMPLE_KEY },
+			fetch: async (url) => {
+				if (url.includes("/responses")) {
+					return jsonResponse({
+						responses: [
+							{
+								id: "r1",
+								completedAt: "2026-01-02T00:00:00.000Z",
+								source: "EMBED",
+								answers: [{ value: "Ada", question: { title: "Name" } }],
+							},
+						],
+						pagination: { total: 1 },
+					});
+				}
+				return jsonResponse(formsBody);
+			},
+		});
+		const saved = await handleAdmin(ctx, {
+			type: "form_submit",
+			action_id: "save_widget_form",
+			values: { widgetFormId: "form_1" },
+		});
+		expect(settings.get("widgetFormId")).toBe("form_1");
+		expect(saved.toast?.type).toBe("success");
+		expect(JSON.stringify(saved)).toContain("Ada");
 	});
 
 	it("saves a valid API key", async () => {

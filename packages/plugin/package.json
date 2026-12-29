@@ -24,9 +24,9 @@
 		"directory": "packages/plugin"
 	},
 	"scripts": {
-		"validate": "emdash-plugin validate",
-		"build": "emdash-plugin build",
-		"bundle": "emdash-plugin bundle",
+		"validate": "node ./scripts/with-publisher.mjs validate",
+		"build": "node ./scripts/with-publisher.mjs build",
+		"bundle": "node ./scripts/with-publisher.mjs bundle",
 		"typecheck": "tsc --noEmit",
 		"test": "vitest run"
 	},

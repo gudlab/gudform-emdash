@@ -10,8 +10,8 @@ import {
 } from "../src/embed";
 
 describe("normalizeApiBase", () => {
-	it("defaults empty to the hosted API", () => {
-		expect(normalizeApiBase("")).toBe(DEFAULT_API_BASE);
+	it("defaults empty to the hosted www API", () => {
+		expect(normalizeApiBase("")).toBe("https://www.gudform.com/api/v1");
 		expect(normalizeApiBase(null)).toBe(DEFAULT_API_BASE);
 	});
 

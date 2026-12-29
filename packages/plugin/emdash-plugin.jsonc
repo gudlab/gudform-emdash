@@ -3,9 +3,8 @@
 
 	// Plugin id and route prefix: /_emdash/api/plugins/gudform/
 	"slug": "gudform",
-	// Placeholder handle until GudLab pins an Atmosphere DID. Replace before
-	// the first registry publish. See the open questions in the README.
-	"publisher": "gudlab.bsky.social",
+	// publisher is omitted until the first `emdash-plugin publish`. That
+	// command writes the signed-in account's DID back into this file.
 
 	"license": "MIT",
 	"author": { "name": "GudLab", "url": "https://www.gudform.com" },
@@ -36,7 +35,7 @@
 			"apiBase": {
 				"type": "string",
 				"label": "API base URL",
-				"default": "https://gudform.com/api/v1"
+				"default": "https://www.gudform.com/api/v1"
 			},
 			"widgetFormId": { "type": "string", "label": "Dashboard widget form id" }
 		}

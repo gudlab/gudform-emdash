@@ -68,7 +68,7 @@ describe("gudformGet", () => {
 		});
 		const config = await loadConfig(ctx);
 		await listForms(ctx, config);
-		expect(calls[0]?.url).toBe("https://gudform.com/api/v1/forms");
+		expect(calls[0]?.url).toBe("https://www.gudform.com/api/v1/forms");
 		expect(calls[0]?.init?.headers).toMatchObject({
 			Authorization: `Bearer ${SAMPLE_KEY}`,
 		});
@@ -100,7 +100,9 @@ describe("gudformGet", () => {
 		});
 		const page = await listRecentResponses(ctx, await loadConfig(ctx), "form_1", 8);
 		expect(page.total).toBe(12);
-		expect(calls[0]?.url).toBe("https://gudform.com/api/v1/forms/form_1/responses?page=1&limit=8");
+		expect(calls[0]?.url).toBe(
+			"https://www.gudform.com/api/v1/forms/form_1/responses?page=1&limit=8",
+		);
 	});
 });
 

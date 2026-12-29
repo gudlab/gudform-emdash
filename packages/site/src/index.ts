@@ -5,29 +5,25 @@ import { BLOCK_TYPE } from "./embed";
 export const PLUGIN_ID = "gudform-site";
 export const PLUGIN_VERSION = "0.1.0";
 
-export interface GudFormSiteOptions {
-	/** Public origin for the iframe. Default https://www.gudform.com. */
-	origin?: string;
-}
-
 /**
  * Build-time descriptor. Register this in astro.config.mjs under `plugins`,
  * not `sandboxed`. The sandboxed registry plugin is a separate install.
+ *
+ * The iframe origin is not a plugin option (Astro components do not receive
+ * those). Pass `origin` on `<GudForm />` or on the Portable Text node; only
+ * https://www.gudform.com and https://gudform.com are accepted.
  */
-export function gudformSitePlugin(
-	options: GudFormSiteOptions = {},
-): PluginDescriptor<GudFormSiteOptions> {
+export function gudformSitePlugin(): PluginDescriptor {
 	return {
 		id: PLUGIN_ID,
 		version: PLUGIN_VERSION,
 		format: "native",
 		entrypoint: "@gudlab/gudform-emdash-site",
 		componentsEntry: "@gudlab/gudform-emdash-site/astro",
-		options,
 	};
 }
 
-export function createPlugin(_options: GudFormSiteOptions = {}) {
+export function createPlugin() {
 	return definePlugin({
 		id: PLUGIN_ID,
 		version: PLUGIN_VERSION,
@@ -55,13 +51,16 @@ export function createPlugin(_options: GudFormSiteOptions = {}) {
 
 export default createPlugin;
 
+export type { GudFormNode } from "./embed";
 export {
 	BLOCK_TYPE,
 	DEFAULT_PUBLIC_ORIGIN,
 	embedFormUrl,
 	isFormSlug,
 	isTrustedEmbedOrigin,
+	normalizePublicOrigin,
 	publicFormUrl,
+	resolveGudFormEmbed,
 	TRUSTED_EMBED_ORIGINS,
 } from "./embed";
 export { bindGudFormEmbeds, bindGudFormIframe, heightFromResizeMessage } from "./resize";
