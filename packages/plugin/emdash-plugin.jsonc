@@ -1,0 +1,48 @@
+{
+	"$schema": "./node_modules/@emdash-cms/plugin-cli/schemas/emdash-plugin.schema.json",
+
+	// Plugin id and route prefix: /_emdash/api/plugins/gudform/
+	"slug": "gudform",
+	// Placeholder handle until GudLab pins an Atmosphere DID. Replace before
+	// the first registry publish. See the open questions in the README.
+	"publisher": "gudlab.bsky.social",
+
+	"license": "MIT",
+	"author": { "name": "GudLab", "url": "https://www.gudform.com" },
+	"security": { "email": "security@gudform.com" },
+	"name": "GudForm",
+	"description": "Embed hosted GudForm forms on EmDash sites. Build and edit forms on gudform.com without a redeploy.",
+	"keywords": ["forms", "gudform", "embed", "survey"],
+	"repo": "https://github.com/gudlab/gudform-emdash",
+	"sections": {
+		"description": { "file": "./listing/description.md" },
+		"installation": { "file": "./listing/installation.md" }
+	},
+
+	// Trust contract. network:request is required to call the GudForm REST
+	// API from the sandbox. Direct fetch() is blocked; use ctx.http.fetch().
+	"capabilities": ["network:request"],
+	"allowedHosts": ["gudform.com", "www.gudform.com"],
+	"storage": {},
+
+	"admin": {
+		"pages": [
+			{ "path": "/forms", "label": "Forms", "icon": "clipboard" },
+			{ "path": "/settings", "label": "Settings", "icon": "settings" }
+		],
+		"widgets": [{ "id": "recent-responses", "title": "GudForm responses", "size": "half" }],
+		"settingsSchema": {
+			"apiKey": { "type": "secret", "label": "GudForm API key" },
+			"apiBase": {
+				"type": "string",
+				"label": "API base URL",
+				"default": "https://gudform.com/api/v1"
+			},
+			"widgetFormId": { "type": "string", "label": "Dashboard widget form id" }
+		}
+	},
+
+	"release": {
+		"requires": { "env:emdash": ">=1.3.0 <2.0.0" }
+	}
+}
